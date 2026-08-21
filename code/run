@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+#
+# Data-seed capsule for the Code Ocean orchestration demo.
+#
+# Code Ocean's API cannot upload a local file as a data asset, but it CAN
+# capture a computation's /results as one. So this capsule simply stages the
+# demo workbook into /results; running it once and capturing the results
+# yields the "Demo Sales Data (Excel)" input asset the orchestrator needs.
+#
+# The bundled sales_data.xlsx is committed next to this script so the capsule
+# works on ANY base image with no packages installed. make_demo_data.py (also
+# bundled) regenerates an identical file if pandas/numpy/openpyxl happen to be
+# available — the copy is byte-stable either way because the generator is
+# seeded.
+#
+cd "$(dirname "$0")"
+RESULTS_DIR="${RESULTS_DIR:-/results}"
+
+cp sales_data.xlsx "$RESULTS_DIR/sales_data.xlsx"
+echo "Staged sales_data.xlsx ($(wc -c < sales_data.xlsx | tr -d ' ') bytes) into results."
+echo "Capture this computation's results as a data asset to create the demo input."
